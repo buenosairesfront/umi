@@ -59,6 +59,7 @@ N'importe quelle touche ou encodeur passe l'intro.
 | E3 | déplace Mobba à gauche / à droite (pareil, pour elle) |
 | K2 maintenu | Lea arrive en volant et joue un solo ; E2 la déplace ; au relâchement elle repart lentement |
 | K3 | Mobba chante une note proche de sa position, et une demi-seconde plus tard la mer la renvoie en écho, une quinte plus bas |
+| K3 + E1 | tempo : démarre toujours sur MIDI IN (suit l'horloge MIDI entrante) ; en tournant, passe à un tempo propre à partir de 80 BPM (40–240) ; sous 40, retour à MIDI IN. L'indication s'affiche en bas à gauche |
 | K1 maintenu | ouvre le panneau (voir plus bas) |
 
 ![grosses vagues](docs/2_waves.png)
@@ -88,7 +89,7 @@ E1 reste le vent quand le panneau est ouvert.
 | root | C … B |
 | filter | 100–5000 Hz |
 
-Le tempo et la source d'horloge sont ceux de norns (PARAMETERS > CLOCK).
+Le tempo se règle avec K3 + E1 ; umi démarre toujours sur l'horloge MIDI entrante (sans horloge MIDI, l'arpège attend). PARAMETERS > CLOCK fonctionne aussi.
 
 ### Sauvegarde
 

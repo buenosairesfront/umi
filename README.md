@@ -56,6 +56,7 @@ Any key or encoder skips the intro.
 | E3 | move Mobba left / right (same, for her) |
 | K2 held | Lea flies in and plays a solo; E2 moves her; let go and she leaves slowly |
 | K3 | Mobba sings a note near where she is, and half a second later the sea returns it as an echo, a fifth lower |
+| K3 + E1 | tempo: always starts on MIDI IN (follows the incoming MIDI clock); turning switches to its own tempo from 80 BPM (40–240); below 40 it goes back to MIDI IN. The readout shows bottom left |
 | K1 held | opens the panel (see below) |
 
 ![big waves](docs/2_waves.png)
@@ -84,7 +85,7 @@ E1 is still the wind while the panel is open.
 | root | C … B |
 | filter | 100–5000 Hz |
 
-Tempo and clock source are the norns ones (PARAMETERS > CLOCK).
+Change the tempo with K3 + E1; umi always starts following the incoming MIDI clock (with no MIDI clock, the arpeggio waits). PARAMETERS > CLOCK also works.
 
 ### Saving
 

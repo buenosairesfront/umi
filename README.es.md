@@ -58,6 +58,7 @@ Cualquier tecla o encoder saltea la intro.
 | E3 | mueve a Mobba a izquierda / derecha (lo mismo, para ella) |
 | K2 mantenido | Lea entra volando y toca un solo; E2 la mueve; al soltar se va despacio |
 | K3 | Mobba canta una nota cerca de donde está y medio segundo después el mar se la devuelve como eco, una quinta más grave |
+| K3 + E1 | tempo: arranca siempre en MIDI IN (sigue el reloj MIDI que entra); al girar pasa a tempo propio desde 80 BPM (40–240); por debajo de 40 vuelve a MIDI IN. El aviso aparece abajo a la izquierda |
 | K1 mantenido | abre el panel (ver abajo) |
 
 ![olas grandes](docs/2_waves.png)
@@ -86,7 +87,7 @@ E1 sigue siendo el viento con el panel abierto.
 | root | C … B |
 | filter | 100–5000 Hz |
 
-El tempo y la fuente del reloj son los de norns (PARAMETERS > CLOCK).
+El tempo se cambia con K3 + E1; umi arranca siempre siguiendo el reloj MIDI que entra (sin reloj MIDI, el arpegio espera). También se puede usar PARAMETERS > CLOCK.
 
 ### Guardado
 

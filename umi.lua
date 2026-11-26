@@ -1,4 +1,4 @@
--- umi v8.2 (antes Mar Sintetizador) — versión simple
+-- umi v8.3 (antes Mar Sintetizador) — versión simple
 -- Personajes: Tucker (barco), Mobba (ballena), Lea (ave, solo por K2), Sean (el mar)
 --
 -- Al arrancar: la intro U-MA de partículas y después la pantalla "UMI";
@@ -14,10 +14,13 @@
 --     (arp/gen, para los dos), escala, root, filter.
 -- K2 (mantenido): Lea entra volando desde la izquierda, voz Blip
 --     sostenida, generativo de 12 pasos; al soltar sale por la derecha.
--- K3: Mobba canta una nota; un instante después vuelve como eco, una
---     quinta más grave y apagada.
+-- K3: Mobba canta una nota (al soltar); un instante después vuelve como
+--     eco, una quinta más grave y apagada.
+-- K3 + E1: tempo. Arranca siempre en MIDI IN (sigue el reloj MIDI que
+--     entra); al girar pasa a tempo propio, desde 80 BPM (40..240). Por debajo de
+--     40 vuelve a MIDI IN. Girar E1 con K3 apretado no dispara el eco.
 --
--- Tempo y sincronización: los del sistema (PARAMETERS > CLOCK). Con
+-- Tempo y sincronización: K3 + E1 (arriba) o PARAMETERS > CLOCK. Con
 -- source = midi, la velocidad la da el reloj MIDI que entra: el arpegio
 -- cae en la grilla (Tucker en semicorcheas, Mobba en corcheas) y la ola
 -- dura 8 pulsos justos. Ola que sube = notas ascendentes; baja = descendentes.
@@ -116,6 +119,63 @@ local filter_cutoff = 3000 -- Hz, compartido por los 3 filtros de personaje (top
 local entity_order = {"boat", "whale"}
 
 local zoom_held = false -- true mientras K1 está mantenido
+
+-- ============================================================
+-- TEMPO (K3 + E1): MIDI IN por defecto, o tempo propio
+-- ============================================================
+local TEMPO_MIN, TEMPO_MAX, TEMPO_DEFAULT = 40, 240, 80
+local tempo_bpm = nil          -- nil = MIDI IN; número = tempo propio
+local k3_held, k3_turned = false, false
+local tempo_shown_until = 0     -- aviso en pantalla tras cambiar
+local clock_source_prev = nil   -- se restaura al salir
+local tempo_alpha, tempo_alpha_t = 0, nil -- fundido del aviso (0..1)
+local TEMPO_FADE_IN, TEMPO_FADE_OUT = 0.2, 0.6
+
+local function apply_tempo()
+  if tempo_bpm then
+    params:set("clock_source", 1) -- internal
+    params:set("clock_tempo", tempo_bpm)
+  else
+    params:set("clock_source", 2) -- midi
+  end
+end
+
+local function tempo_delta(delta)
+  if tempo_bpm == nil then
+    if delta <= 0 then return end
+    tempo_bpm = TEMPO_DEFAULT -- al dejar MIDI IN arranca en 80 BPM
+  else
+    local v = tempo_bpm + delta
+    if v < TEMPO_MIN then tempo_bpm = nil else tempo_bpm = math.min(v, TEMPO_MAX) end
+  end
+  apply_tempo()
+end
+
+-- Aviso de tempo abajo a la izquierda; entra y sale por fundido.
+local function draw_tempo_overlay(visible)
+  local now = util.time()
+  local dt = tempo_alpha_t and (now - tempo_alpha_t) or 0
+  tempo_alpha_t = now
+  if visible then
+    tempo_alpha = math.min(1, tempo_alpha + dt / TEMPO_FADE_IN)
+  else
+    tempo_alpha = math.max(0, tempo_alpha - dt / TEMPO_FADE_OUT)
+  end
+  if tempo_alpha <= 0 then return end
+  local txt = tempo_bpm and (tempo_bpm .. " BPM") or "MIDI IN"
+  screen.font_face(1)
+  screen.font_size(8)
+  local w = screen.text_extents(txt) + 6
+  screen.level(0)
+  screen.rect(0, 53, w + 1, 11)
+  screen.fill()
+  screen.level(math.max(1, math.floor(tempo_alpha * 5 + 0.5)))
+  screen.rect(0.5, 53.5, w, 10)
+  screen.stroke()
+  screen.level(math.max(1, math.floor(tempo_alpha * 15 + 0.5)))
+  screen.move(3, 61)
+  screen.text(txt)
+end
 local menu_slide = 0    -- 0 = panel oculto, 1 = panel totalmente desplegado
 local MENU_SLIDE_SPEED = 0.12
 
@@ -325,6 +385,10 @@ function init()
   end
   params:bang()
   params:set("reverb", 2) -- arranca con el reverb de norns encendido
+  -- tempo: siempre arranca en MIDI IN
+  clock_source_prev = params:get("clock_source")
+  tempo_bpm = nil
+  apply_tempo()
 
   uma_sound.sound_on(norns.state.path .. "lib/uma_particles.wav")
   splash_t0 = util.time()
@@ -348,6 +412,7 @@ end
 
 -- Al salir del script: se guarda el estado de los parámetros
 function cleanup()
+  if clock_source_prev then params:set("clock_source", clock_source_prev) end
   if music_clock_id then clock.cancel(music_clock_id) end
   if arp_clock_id then clock.cancel(arp_clock_id) end
   if STATE_FILE then
@@ -1248,6 +1313,7 @@ function redraw()
     if zoom_held or menu_slide > 0 then
       draw_zoom_overlay()
     end
+    draw_tempo_overlay(k3_held or util.time() < tempo_shown_until)
   end
 
   screen.update()
@@ -1258,6 +1324,14 @@ end
 -- ============================================================
 function enc(n, delta)
   if splash_phase > 0 then splash_skip() return end
+
+  if n == 1 and k3_held then
+    -- K3 + E1: tempo
+    k3_turned = true
+    tempo_delta(delta)
+    tempo_shown_until = util.time() + 1.2
+    return
+  end
 
   if n == 2 and lea_solo.active then
     -- El solo de Lea tiene prioridad sobre la navegación del panel
@@ -1324,7 +1398,15 @@ function key(n, z)
       lea_solo.x_target = LEA_SOLO_EXIT_X
     end
   elseif n == 3 and z == 1 then
-    -- K3: Mobba canta cerca de donde está cantando ahora (su última
+    k3_held, k3_turned = true, false
+  elseif n == 3 and z == 0 then
+    k3_held = false
+    if k3_turned then
+      -- se usó para el tempo: no canta
+      tempo_shown_until = util.time() + 1.2
+      return
+    end
+    -- K3 (al soltar): Mobba canta cerca de donde está cantando ahora (su última
     -- nota, o el centro corrido por su posición), y un instante después
     -- vuelve el eco. No interrumpe su arp/gen. Apagada: no suena nada.
     if not echo.pending and entities.whale.on then

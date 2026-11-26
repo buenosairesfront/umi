@@ -61,6 +61,7 @@ Jede Taste und jeder Encoder überspringt das Intro.
 | E3 | Mobba nach links / rechts (dasselbe für sie) |
 | K2 halten | Lea fliegt herein und spielt ein Solo; E2 bewegt sie; beim Loslassen fliegt sie langsam davon |
 | K3 | Mobba singt eine Note nahe ihrer Position, und eine halbe Sekunde später gibt das Meer sie als Echo zurück, eine Quinte tiefer |
+| K3 + E1 | Tempo: startet immer auf MIDI IN (folgt der eingehenden MIDI-Clock); Drehen wechselt zu eigenem Tempo ab 80 BPM (40–240); unter 40 zurück zu MIDI IN. Die Anzeige erscheint unten links |
 | K1 halten | öffnet das Panel (siehe unten) |
 
 ![hohe Wellen](docs/2_waves.png)
@@ -90,7 +91,7 @@ E1 bleibt auch bei offenem Panel der Wind.
 | root | C … B |
 | filter | 100–5000 Hz |
 
-Tempo und Clock-Quelle sind die von norns (PARAMETERS > CLOCK).
+Das Tempo ändert man mit K3 + E1; umi startet immer synchron zur eingehenden MIDI-Clock (ohne MIDI-Clock wartet das Arpeggio). PARAMETERS > CLOCK geht auch.
 
 ### Speichern
 
