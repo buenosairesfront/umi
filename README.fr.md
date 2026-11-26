@@ -81,7 +81,7 @@ E1 reste le vent quand le panneau est ouvert.
 
 | réglage | valeurs |
 |---|---|
-| tucker | off / Dream / Bell / Gauss (sa voix) |
+| tucker | off / Dream / Bell / Gauss / Astro (sa voix) |
 | mobba | off / on |
 | mode | arp / gen, pour les deux |
 | gamme | majeure, mineures, modes, pentatoniques, par tons, blues, mineure tzigane |

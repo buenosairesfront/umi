@@ -79,7 +79,7 @@ K1 दबाए रखने पर सिर्फ़ एक पैनल अ�
 
 | सेटिंग | मान |
 |---|---|
-| tucker | off / Dream / Bell / Gauss (उसकी आवाज़) |
+| tucker | off / Dream / Bell / Gauss / Astro (उसकी आवाज़) |
 | mobba | off / on |
 | modo | arp / gen, दोनों के लिए |
 | escala | मेजर, माइनर, मोड, पेंटाटोनिक, होल टोन, ब्लूज़, जिप्सी माइनर |

@@ -74,7 +74,7 @@
 
 | 设置 | 取值 |
 |---|---|
-| tucker | off / Dream / Bell / Gauss（他的音色） |
+| tucker | off / Dream / Bell / Gauss / Astro（他的音色） |
 | mobba | off / on |
 | modo | arp / gen，两者共用 |
 | escala | 大调、各种小调、调式、五声音阶、全音音阶、布鲁斯、吉普赛小调 |

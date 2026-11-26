@@ -1,4 +1,4 @@
--- umi v8.1 (antes Mar Sintetizador) — versión simple
+-- umi v8.2 (antes Mar Sintetizador) — versión simple
 -- Personajes: Tucker (barco), Mobba (ballena), Lea (ave, solo por K2), Sean (el mar)
 --
 -- Al arrancar: la intro U-MA de partículas y después la pantalla "UMI";
@@ -10,7 +10,7 @@
 --     a Lea mientras su solo está activo
 -- E3: Mueve a Mobba en X (mismo efecto de transposición)
 -- K1 (mantenido): abre el panel, una sola lista de 6 ajustes. E2 elige
---     y E3 cambia: tucker (off/Dream/Bell/Gauss), mobba (off/on), modo
+--     y E3 cambia: tucker (off/Dream/Bell/Gauss/Astro), mobba (off/on), modo
 --     (arp/gen, para los dos), escala, root, filter.
 -- K2 (mantenido): Lea entra volando desde la izquierda, voz Blip
 --     sostenida, generativo de 12 pasos; al soltar sale por la derecha.
@@ -129,7 +129,7 @@ local entities = {
     phase = 0, y_pos = 36, x_pos = 64, x_target = 64, pulse = 0,
     prev_note = -1, prev_step = -1,
     on = true, mode = "arp", steps = 16, max_steps = 16,
-    synth_idx = 1, synth_names = {"Dream", "Bell", "Gauss"},
+    synth_idx = 4, synth_names = {"Dream", "Bell", "Gauss", "Astro"},
     default_release = 0.4,
     walk_note_idx = 1, walk_dir = 1, walk_phrase_len = 4, gen_wait = 0,
     last_idx = nil
@@ -246,7 +246,7 @@ local function add_mar_params()
 
   local tucker_opts = {"OFF"}
   for _, name in ipairs(entities.boat.synth_names) do table.insert(tucker_opts, name) end
-  params:add_option("tucker", "tucker", tucker_opts, 2)
+  params:add_option("tucker", "tucker", tucker_opts, 5)
   params:set_action("tucker", function(v)
     entities.boat.on = (v > 1)
     if v > 1 then entities.boat.synth_idx = v - 1 end

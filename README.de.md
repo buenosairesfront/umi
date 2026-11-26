@@ -83,7 +83,7 @@ E1 bleibt auch bei offenem Panel der Wind.
 
 | Einstellung | Werte |
 |---|---|
-| tucker | off / Dream / Bell / Gauss (seine Stimme) |
+| tucker | off / Dream / Bell / Gauss / Astro (seine Stimme) |
 | mobba | off / on |
 | modo | arp / gen, für beide |
 | escala | Dur, Moll-Varianten, Modi, Pentatoniken, Ganzton, Blues, Zigeunermoll |

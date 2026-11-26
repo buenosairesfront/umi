@@ -77,7 +77,7 @@ E1 is still the wind while the panel is open.
 
 | setting | values |
 |---|---|
-| tucker | off / Dream / Bell / Gauss (his voice) |
+| tucker | off / Dream / Bell / Gauss / Astro (his voice) |
 | mobba | off / on |
 | mode | arp / gen, for both |
 | scale | major, minors, modes, pentatonics, whole tone, blues, gypsy minor |

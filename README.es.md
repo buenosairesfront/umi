@@ -79,7 +79,7 @@ E1 sigue siendo el viento con el panel abierto.
 
 | ajuste | valores |
 |---|---|
-| tucker | off / Dream / Bell / Gauss (su voz) |
+| tucker | off / Dream / Bell / Gauss / Astro (su voz) |
 | mobba | off / on |
 | modo | arp / gen, para los dos |
 | escala | mayor, menores, modos, pentatónicas, tonos enteros, blues, menor gitana |

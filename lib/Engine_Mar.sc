@@ -1,18 +1,21 @@
-// Engine_Mar.sc - Motor de umi v5.5 (versión simple)
+// Engine_Mar.sc - Motor de umi v5.6 (versión simple)
 // Cadena de señal: cada nota sale al bus de su personaje -> pasa por SU
 // filtro persistente (los tres comparten el mismo corte) -> salida de
 // hardware. El viento va aparte, directo a la salida.
-// Tucker: tres timbres de un disparo (Dream / Bell / Gauss).
+// Tucker: cuatro timbres de un disparo (Dream / Bell / Gauss / Astro).
+// Astro (v5.6): voz y "pozo" de astrolabio (reverb FDN con giro de
+// -12 st en el feedback); el pozo sale a boatBus, asi pasa por el filtro.
 // Mobba: un timbre (Pulse con sub). Lea (K2): voz Blip sostenida.
 // La versión anterior (legato, Bit Crusher, Tape, más timbres) quedó en
 // Engine_Mar_v5.4_respaldo.sc.
 Engine_Mar : CroneEngine {
     var <windSynth;
-    var <windGroup, <noteGroup, <filterGroup;
+    var <windGroup, <noteGroup, <filterGroup, <pozoGroup;
 
     var boatSynthNames;
 
-    var boatBus, whaleBus, birdBus;
+    var boatBus, whaleBus, birdBus, astroBus;
+    var astroUltima = 220;
     var filterCutoffBus;
     var leaSoloFreqBus;
 
@@ -24,14 +27,16 @@ Engine_Mar : CroneEngine {
 
     alloc {
         noteGroup = Group.new(context.xg);
-        filterGroup = Group.after(noteGroup);
+        pozoGroup = Group.after(noteGroup);
+        filterGroup = Group.after(pozoGroup);
         windGroup = Group.after(filterGroup);
 
-        boatSynthNames = [\boatDream, \boatFM, \boatLFGauss];
+        boatSynthNames = [\boatDream, \boatFM, \boatLFGauss, \boatAstro];
 
         boatBus = Bus.audio(context.server, 2);
         whaleBus = Bus.audio(context.server, 2);
         birdBus = Bus.audio(context.server, 2);
+        astroBus = Bus.audio(context.server, 2);
 
         filterCutoffBus = Bus.control(context.server, 1);
         leaSoloFreqBus = Bus.control(context.server, 1);
@@ -84,6 +89,54 @@ Engine_Mar : CroneEngine {
             Out.ar(out, (sig * env * amp) ! 2);
         }).add;
 
+        // "Astro": la voz de astrolabio (seno + 2do/3er armonico leves),
+        // va a astroBus -> pozo. Valores por defecto de astrolabio.
+        SynthDef(\boatAstro, {
+            arg out=0, freq=440, desde=440, amp=0.3, release=0.9, pan=0,
+                atk=0.004, h2=0.04;
+            var env, sig;
+            env = EnvGen.ar(Env.perc(atk, release, 1, -5), doneAction: 2);
+            sig = SinOsc.ar(freq) + SinOsc.ar(freq * 2, 0, h2) + SinOsc.ar(freq * 3, 0, h2 * h2 * 0.5);
+            sig = LeakDC.ar(sig) * env * amp * AmpCompA.kr(freq, 60);
+            Out.ar(out, Pan2.ar(sig, pan));
+        }).add;
+
+        // Pozo de astrolabio: FDN de 4 lineas, Hadamard, giro y polvo.
+        SynthDef(\astroPozo, {
+            arg in, out, mezcla = 0.55, decay = 0.9, luz = 2400, tamano = 1, abre = 0.4,
+                giro = -12, giro_mezcla = 0.2, polvo = 0;
+            var seco, g, entrada, tiempos, fb, m, lineas, girada, mojado, medio, lado;
+            seco = In.ar(in, 2);
+            g = decay;
+            entrada = seco;
+            tiempos = [0.0531, 0.0677, 0.0839, 0.1013] * tamano;
+            fb = LocalIn.ar(4);
+            m = [
+                fb[0] + fb[1] + fb[2] + fb[3],
+                fb[0] - fb[1] + fb[2] - fb[3],
+                fb[0] + fb[1] - fb[2] - fb[3],
+                fb[0] - fb[1] - fb[2] + fb[3]
+            ] * 0.5;
+            lineas = 4.collect { |i|
+                var x = (entrada[i % 2] * 0.6) + (m[i] * g);
+                x = DelayC.ar(x, 0.5,
+                    tiempos[i] + SinOsc.kr(0.07 + (i * 0.031), i, 0.0021) - ControlDur.ir);
+                LPF.ar(x, luz)
+            };
+            girada = PitchShift.ar((lineas[0] + lineas[3]) * 0.5, 0.18, giro.midiratio, 0.002, 0.03);
+            lineas[1] = (lineas[1] * (1 - giro_mezcla)) + (girada * giro_mezcla);
+            lineas = lineas.collect { |x|
+                var c = Latch.ar(x, Impulse.ar(polvo.linexp(0, 1, 30000, 2200)));
+                c = c.round(2 ** polvo.linlin(0, 1, -14, -4));
+                x + ((c - x) * polvo)
+            };
+            LocalOut.ar(lineas.collect { |x| LeakDC.ar(x).softclip });
+            medio = (lineas[0] + lineas[1] + lineas[2] + lineas[3]) * 0.35;
+            lado = (lineas[0] + lineas[2] - lineas[1] - lineas[3]) * 0.35 * abre;
+            mojado = [medio + lado, medio - lado];
+            Out.ar(out, (seco * (1 - mezcla)) + (mojado * mezcla));
+        }).add;
+
         // ============================================================
         // MOBBA (ballena): Pulse con sub
         // ============================================================
@@ -126,6 +179,8 @@ Engine_Mar : CroneEngine {
 
         windSynth = Synth(\marWind, [\amp, 0.015, \freq, 300], target: windGroup);
 
+        Synth(\astroPozo, [\in, astroBus, \out, boatBus], target: pozoGroup);
+
         // Filtros persistentes, uno por personaje, todos leyendo el
         // mismo cutoffBus, directo a la salida de hardware.
         Synth(\entityFilter, [\inBus, boatBus, \outBus, 0, \cutoffBus, filterCutoffBus], target: filterGroup);
@@ -138,7 +193,13 @@ Engine_Mar : CroneEngine {
             var amp = msg[2].clip(0, 1);
             var idx = msg[3].round.asInteger.clip(1, boatSynthNames.size);
             var release = msg[4].clip(0.02, 4.0);
-            Synth(boatSynthNames[idx - 1], [\out, boatBus, \freq, freq, \amp, amp, \release, release], target: noteGroup);
+            if (idx == 4) {
+                // Astro: cola de astrolabio (0.9 s con el release 0.4 de Tucker)
+                Synth(\boatAstro, [\out, astroBus, \freq, freq, \amp, amp * 1.6,
+                    \release, (release * 2.25).clip(0.05, 4.0), \pan, 0.3.rand2], target: noteGroup);
+            } {
+                Synth(boatSynthNames[idx - 1], [\out, boatBus, \freq, freq, \amp, amp, \release, release], target: noteGroup);
+            };
         });
 
         // --- NOTA DE MOBBA: freq, amp, release ---
@@ -181,11 +242,13 @@ Engine_Mar : CroneEngine {
 
     free {
         noteGroup.free;
+        pozoGroup.free;
         filterGroup.free;
         windGroup.free;
         boatBus.free;
         whaleBus.free;
         birdBus.free;
+        astroBus.free;
         filterCutoffBus.free;
         leaSoloFreqBus.free;
     }

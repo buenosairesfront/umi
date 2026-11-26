@@ -77,7 +77,7 @@ K1 を押している間、パネルがひとつだけスライドして現れ�
 
 | 設定 | 値 |
 |---|---|
-| tucker | off / Dream / Bell / Gauss（声） |
+| tucker | off / Dream / Bell / Gauss / Astro（声） |
 | mobba | off / on |
 | modo | arp / gen（ふたり共通） |
 | escala | メジャー、各種マイナー、モード、ペンタトニック、全音音階、ブルース、ジプシー・マイナー |
